@@ -1,0 +1,25 @@
+import json
+import os
+from datetime import datetime
+
+class Review:
+    def __init__(self, title, content_type, rating, review_text, reviewer, platform, review_date=None):
+        self.title = title
+        self.content_type = content_type
+        self.rating = rating
+        self.review_text = review_text
+        self.reviewer = reviewer
+        self.platform = platform
+        self.review_date = review_date or datetime.now().strftime("%Y-%m-%d")
+    
+    def to_dict(self):
+        """Convert the review object to a dictionary."""
+        return {
+            "title": self.title,
+            "content_type": self.content_type,
+            "rating": self.rating,
+            "review_text": self.review_text,
+            "reviewer": self.reviewer,
+            "platform": self.platform,
+            "review_date": self.review_date
+        }
