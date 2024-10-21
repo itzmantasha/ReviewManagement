@@ -1,0 +1,16 @@
+[
+    {
+        "episode_id": 1,
+        "title": "Pilot",
+        "description": "The first episode of the series.",
+        "duration": 42,
+        "release_date": "2024-10-10"
+    },
+    {
+        "episode_id": 2,
+        "title": "Second Episode",
+        "description": "The second episode of the series.",
+        "duration": 45,
+        "release_date": "2024-10-10"
+    }
+]
