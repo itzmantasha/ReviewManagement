@@ -1,95 +1,82 @@
-import json
-import os
-from datetime import datetime
+from methods import create_review, update_review, delete_review, find_review
+import uuid
+import datetime
 
-class Review:
-    def __init__(self, title, content_type, rating, review_text, reviewer, platform, review_date=None):
-        self.title = title
-        self.content_type = content_type
-        self.rating = rating
-        self.review_text = review_text
-        self.reviewer = reviewer
-        self.platform = platform
-        self.review_date = review_date or datetime.now().strftime("%Y-%m-%d")
-    
-    def to_dict(self):
-        """Convert the review object to a dictionary."""
-        return {
-            "title": self.title,
-            "content_type": self.content_type,
-            "rating": self.rating,
-            "review_text": self.review_text,
-            "reviewer": self.reviewer,
-            "platform": self.platform,
-            "review_date": self.review_date
-        }
+def display_menu():
+    """Display the menu options."""
+    print("\nChoose an operation:")
+    print("1. Create a new review entry")
+    print("2. Update an existing review entry by name")
+    print("3. Delete a review entry by name")
+    print("4. Find a review by name")
+    print("5. Exit")
 
-def load_reviews_from_json(filename="reviews.json"):
-    """Load existing reviews from the JSON file if it exists."""
-    if os.path.exists(filename):
-        with open(filename, 'r') as json_file:
-            try:
-                return json.load(json_file)
-            except json.JSONDecodeError:
-                return []
-    return []
+def main():
+    while True:
+        display_menu()
+        choice = input("Enter your choice (1-5): ")
 
-def save_reviews_to_json(reviews, filename="reviews.json"):
-    """Save new reviews to the JSON file without losing existing ones."""
-    existing_reviews = load_reviews_from_json(filename)  # Load existing reviews
+        if choice == '1':
+            # Create a new review
+            title = input("Enter title: ")
+            content_type = input("Enter content type (Movie/Series/Episode): ")
+            rating = float(input("Enter rating (out of 10): "))
+            review_text = input("Enter review text: ")
+            reviewer = input("Enter reviewer name: ")
+            platform = input("Enter platform (e.g., Netflix, Prime Video): ")
 
-    # Convert the new review objects to dictionaries and add to existing reviews
-    new_reviews_list = [review.to_dict() for review in reviews]
-    
-    # Combine old and new reviews
-    updated_reviews = existing_reviews + new_reviews_list
-    
-    # Save the combined reviews back to the file
-    with open(filename, 'w') as json_file:
-        json.dump(updated_reviews, json_file, indent=4)
+            # No need to ask for unique_id, generate using uuid
+            unique_id = str(uuid.uuid4())
+            
+            create_review(title, content_type, rating, review_text, reviewer, platform)
+            print(f"Review '{title}' created successfully with ID: {unique_id}!")
 
-def create_reviews():
-    # Comment out review1 and review2 when adding a new review
-    review1 = Review(
-        title="Inception",
-        content_type="Movie",
-        rating=9,
-        review_text="A mind-bending thriller with stunning visuals.",
-        reviewer="John Doe",
-        platform="Netflix"
-    )
-    
-    review2 = Review(
-        title="Breaking Bad - Pilot",
-        content_type="Episode",
-        rating=10,
-        review_text="One of the best TV series openers ever.",
-        reviewer="Jane Smith",
-        platform="Prime Video"
-    )
-    
-    # review3 = Review(
-    #     title="The Matrix",
-    #     content_type="Movie",
-    #     rating=8,
-    #     review_text="A groundbreaking sci-fi film with stunning effects.",
-    #     reviewer="Alice Brown",
-    #     platform="HBO Max"
-    # )
-    # review4 = Review(
-    #     title="WAR",
-    #     content_type="Movie",
-    #     rating=9,
-    #     review_text="A groundbreaking sci-fi film with stunning effects.",
-    #     reviewer="Alice Brown",
-    #     platform="PRIME"
-    # )
-    
-    # Return a list of new reviews
-    reviews = [review1 , review2]
-    return reviews
+        elif choice == '2':
+            # Update an existing review by name
+            name = input("Enter the title of the review to update: ")
+            print("Enter the details to update (leave blank if no update):")
+            title = input("Enter new title (optional): ")
+            content_type = input("Enter new content type (optional): ")
+            rating = input("Enter new rating (optional): ")
+            review_text = input("Enter new review text (optional): ")
+            platform = input("Enter new platform (optional): ")
+
+            # Create a dictionary with the fields to update
+            update_data = {}
+            if title: update_data['title'] = title
+            if content_type: update_data['content_type'] = content_type
+            if rating: update_data['rating'] = float(rating)
+            if review_text: update_data['review_text'] = review_text
+            if platform: update_data['platform'] = platform
+            
+            updated = update_review(name, **update_data)
+            if updated:
+                print(f"Review titled '{name}' updated successfully!")
+            else:
+                print(f"Review titled '{name}' not found.")
+
+        elif choice == '3':
+            # Delete a review entry by name
+            name = input("Enter the title of the review to delete: ")
+            delete_review(name)
+            print(f"Review titled '{name}' deleted successfully!")
+
+        elif choice == '4':
+            # Find a review by name
+            name = input("Enter the title of the review to find: ")
+            review = find_review(name)
+            if review:
+                print(f"Review found: {review}")
+            else:
+                print(f"Review titled '{name}' not found.")
+
+        elif choice == '5':
+            # Exit the loop
+            print("Exiting the program. Goodbye!")
+            break
+
+        else:
+            print("Invalid choice. Please try again.")
 
 if __name__ == "__main__":
-    reviews = create_reviews()
-    save_reviews_to_json(reviews)
-    print("Reviews saved/updated in reviews.json")
+    main()
