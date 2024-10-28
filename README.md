@@ -1,11 +1,12 @@
 # ReviewManagement
 
 ## Overview
-The `ReviewManagement` package is designed to manage and process reviews efficiently. It includes various modules for data access, model definitions, and service operations.
+The `ReviewManagement` package is designed to manage and process reviews for movies and TV series efficiently. It includes various modules for data access, model definitions, and service operations.
 
 ## Structure
 The package is organized into the following directories:
 
+- `requirements.txt`: Contains the required Python packages for the application.
 - `app`: Contains the main application code.
 - `app/api`: Contains API routes and controllers for handling HTTP requests.
 - `app/daos`: Contains Data Access Objects (DAOs) for interacting with the database.
@@ -13,7 +14,6 @@ The package is organized into the following directories:
 - `app/services`: Contains service classes and functions for business logic.
 - `app/utils`: Contains utility functions and helpers.
 - `main.py`: The entry point of the application.
-- `requirements.txt`: Contains the required Python packages for the application.
 - `tests`: Contains unit tests for the application.
 - `db-migrations`: Contains database migration liquibase scripts.
 
