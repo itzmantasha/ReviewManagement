@@ -21,3 +21,27 @@ The package is organized into the following directories:
 To install the package, use the following command:
 ```sh
 pip install -r requirements.txt
+
+
+## Project Structure
+
+```plaintext
+ReviewManagement/
+├── app/
+│   ├── api/
+│   │   └── app.py
+│   ├── daos/
+│   │   └── db.py
+│   ├── models/
+│   │   └── methods.py
+│   ├── services/
+│   │   └── Review_service.py
+│   ├── utils/
+│   │   └── utility.py
+│   └── reviews.json
+├── db-migrations/
+├── tests/
+├── .gitignore
+├── README.md
+├── main.py
+└── requirements.txt
