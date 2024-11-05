@@ -21,7 +21,7 @@ The package is organized into the following directories:
 To install the package, use the following command:
 ```sh
 pip install -r requirements.txt
-
+```
 
 ## Project Structure
 
@@ -45,4 +45,4 @@ ReviewManagement/
 ├── README.md
 ├── main.py
 └── requirements.txt
-
+```
