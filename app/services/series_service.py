@@ -1,5 +1,5 @@
-from ..daos.series_dao import SeriesDAO
-from ..models.series import Series
+from app.daos.series_dao import SeriesDAO
+from app.models.series import Series
 
 class SeriesService:
     def __init__(self):

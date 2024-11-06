@@ -1,7 +1,7 @@
 from flask import Flask, request, jsonify
-from ..services.series_service  import SeriesService
+from app.services.series_service  import SeriesService
 
-from ..daos.series_dao import SeriesDAO
+from app.daos.series_dao import SeriesDAO
 app = Flask(__name__)
 series_service = SeriesService()
 

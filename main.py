@@ -1,6 +1,7 @@
-from app.services import series_service
+from app.services.series_service import SeriesService
 
 def main():
+    services = SeriesService()  # Initialize the service object
     while True:
         print("\nSelect an option:")
         print("1: Add a new series")
