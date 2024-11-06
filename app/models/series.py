@@ -1,11 +1,12 @@
 import uuid
 
 class Series:
-    def __init__(self, name, genre, cast_members, director, seasons, description, language, availability, release_year, country, duration, awards):
-        self.series_id = str(uuid.uuid4())  # Auto-generate a UUID
+    def __init__(self, name, genre, cast, director, seasons, description, language, availability, release_year, country, duration, awards):
+        # Automatically generate a unique UUID for the series_id
+        self.series_id = str(uuid.uuid4())  # Generate a UUID and convert it to a string
         self.name = name
         self.genre = genre
-        self.cast_members = cast_members
+        self.cast_members = cast
         self.director = director
         self.seasons = seasons
         self.description = description

@@ -1,4 +1,4 @@
-from app.services import services
+from app.services import series_service
 
 def main():
     while True:
