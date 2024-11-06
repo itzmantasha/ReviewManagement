@@ -1,8 +1,8 @@
 import uuid
 import psycopg2
 from psycopg2 import sql
-from models.seasons import Season
-from utils.utility import connect_db
+from models.season import Season
+from daos.season_daos import connect_db
 
 def save_season_data(seasons):
     """Saves season data to the database, with upsert handling."""
