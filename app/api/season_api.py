@@ -1,6 +1,6 @@
 from flask import Flask, request, jsonify
-from models.seasons import Season  # Ensure you have a Season model defined
-from utils.utility import load_season_data, save_season_data
+from models.season import Season  # Ensure you have a Season model defined
+from daos.season_daos import load_season_data, save_season_data
 
 app = Flask(__name__)
 
