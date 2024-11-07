@@ -1,3 +1,5 @@
+
+
 import uuid
 
 class Series:
@@ -18,7 +20,8 @@ class Series:
         self.awards = awards
 
     def to_dict(self):
-        return {
+            return {
+
             'series_id': self.series_id,
             'name': self.name,
             'genre': self.genre,

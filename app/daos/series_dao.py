@@ -1,11 +1,14 @@
 import os
+import uuid
 import psycopg2
+from app.models.series import Series
+
 
 class SeriesDAO:
     def __init__(self):
         self.db_name = os.getenv('DB_NAME', 'postgres')
-        self.db_user = os.getenv('DB_USER', 'batrani')
-        self.db_password = os.getenv('DB_PASSWORD')
+        self.db_user = os.getenv('DB_USER', 'postgres')
+        self.db_password = os.getenv('POSTGRES_PASSWORD')
         self.db_host = os.getenv('DB_HOST', 'localhost')
         self.db_port = os.getenv('DB_PORT', '5432')
 
@@ -55,10 +58,11 @@ class SeriesDAO:
         connection = self.create_connection()
         try:
             cursor = connection.cursor()
-            cursor.execute('''
+            series_id = uuid.uuid4()  # Generating a new UUID for series_id
+            cursor.execute(''' 
                 INSERT INTO fseries (series_id, name, genre, cast_members, director, seasons, description, language, availability, release_year, country, duration, awards)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-            ''', (series.series_id, series.name, series.genre, series.cast_members, series.director, series.seasons,
+            ''', (str(series_id), series.name, series.genre, series.cast_members, series.director, series.seasons,
                   series.description, series.language, series.availability, series.release_year, series.country,
                   series.duration, series.awards))
             connection.commit()
@@ -70,9 +74,14 @@ class SeriesDAO:
         connection = self.create_connection()
         try:
             cursor = connection.cursor()
-            cursor.execute('SELECT * FROM fseries WHERE name = %s;', (name,))
+            cursor.execute(
+                'SELECT  name, genre, cast_members, director, seasons, description, language, availability, release_year, country, duration, awards FROM fseries WHERE name = %s;',
+                (name,))
             row = cursor.fetchone()
-            return row  # Return the fetched series or None
+            if row:
+                print(f"Fetched row: {row}")  # Debugging line
+                return Series(*row)  # Unpacks the tuple to match the constructor's arguments
+            return None
         finally:
             connection.close()
 
@@ -81,18 +90,57 @@ class SeriesDAO:
         connection = self.create_connection()
         try:
             cursor = connection.cursor()
-            cursor.execute('''
-                UPDATE fseries SET genre = %s, cast_members = %s, director = %s, seasons = %s, 
-                description = %s, language = %s, availability = %s, release_year = %s, country = %s, 
-                duration = %s, awards = %s WHERE name = %s
-            ''', (updated_series.genre, updated_series.cast_members, updated_series.director,
-                  updated_series.seasons, updated_series.description, updated_series.language,
-                  updated_series.availability, updated_series.release_year, updated_series.country,
-                  updated_series.duration, updated_series.awards, name))
+
+            # Create a list of fields that will be updated
+            update_fields = []
+            update_values = []
+
+            # Check each field in the updated_series and prepare the update fields and values
+            if 'genre' in updated_series:
+                update_fields.append("genre = %s")
+                update_values.append(updated_series['genre'])
+            if 'cast_members' in updated_series:
+                update_fields.append("cast_members = %s")
+                update_values.append(updated_series['cast_members'])
+            if 'director' in updated_series:
+                update_fields.append("director = %s")
+                update_values.append(updated_series['director'])
+            if 'seasons' in updated_series:
+                update_fields.append("seasons = %s")
+                update_values.append(updated_series['seasons'])
+            if 'description' in updated_series:
+                update_fields.append("description = %s")
+                update_values.append(updated_series['description'])
+            if 'language' in updated_series:
+                update_fields.append("language = %s")
+                update_values.append(updated_series['language'])
+            if 'availability' in updated_series:
+                update_fields.append("availability = %s")
+                update_values.append(updated_series['availability'])
+            if 'release_year' in updated_series:
+                update_fields.append("release_year = %s")
+                update_values.append(updated_series['release_year'])
+            if 'country' in updated_series:
+                update_fields.append("country = %s")
+                update_values.append(updated_series['country'])
+            if 'duration' in updated_series:
+                update_fields.append("duration = %s")
+                update_values.append(updated_series['duration'])
+            if 'awards' in updated_series:
+                update_fields.append("awards = %s")
+                update_values.append(updated_series['awards'])
+
+            update_fields.append("name = %s")
+            update_values.append(name)
+
+            # Creating the SQL update query with dynamic fields
+            query = f"UPDATE fseries SET {', '.join(update_fields)} WHERE name = %s"
+
+            cursor.execute(query, tuple(update_values))
             connection.commit()
+
         finally:
             connection.close()
-
     def delete_series_by_name(self, name):
         """Delete a series by its name from the fseries table."""
         connection = self.create_connection()
@@ -102,3 +150,4 @@ class SeriesDAO:
             connection.commit()
         finally:
             connection.close()
+
