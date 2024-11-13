@@ -1,25 +1,10 @@
 from flask import Flask, request, jsonify
 from psycopg2 import sql
-import psycopg2
 import uuid
 from datetime import datetime
+from db import create_connection  # Import the database connection
 
 app = Flask(__name__)
-
-# Database connection function
-def create_connection():
-    try:
-        conn = psycopg2.connect(
-            dbname="review_db",
-            user="ganesh",
-            password="",  
-            host="localhost",
-            port="5432"
-        )
-        return conn
-    except Exception as e:
-        print(f"Error: {e}")
-        return None
 
 @app.route('/')
 def index():
@@ -29,14 +14,14 @@ def index():
 @app.route('/review', methods=['POST'])
 def create_review():
     data = request.get_json()
-    unique_id = str(uuid.uuid4())  # Generate a unique UUID
+    unique_id = str(uuid.uuid4())
     title = data.get('title')
     content_type = data.get('content_type')
     rating = data.get('rating')
     review_text = data.get('review_text')
     reviewer = data.get('reviewer')
     platform = data.get('platform')
-    review_date = datetime.now().date()  # Current date
+    review_date = datetime.now().date()
 
     conn = create_connection()
     if conn:
@@ -56,14 +41,16 @@ def create_review():
             conn.close()
     return jsonify({"error": "Database connection failed."}), 500
 
-# Route to get a review by unique ID (GET method)
-@app.route('/review/<string:unique_id>', methods=['GET'])
+# Route to get a review by its unique_id (GET method)
+@app.route('/review/<unique_id>', methods=['GET'])
 def get_review(unique_id):
     conn = create_connection()
     if conn:
         cur = conn.cursor()
         try:
-            select_query = 'SELECT * FROM reviews WHERE unique_id = %s'
+            select_query = '''
+            SELECT * FROM reviews WHERE unique_id = %s
+            '''
             cur.execute(select_query, (unique_id,))
             review = cur.fetchone()
             if review:
@@ -75,11 +62,11 @@ def get_review(unique_id):
                     "review_text": review[4],
                     "reviewer": review[5],
                     "platform": review[6],
-                    "review_date": review[7].strftime('%Y-%m-%d')
+                    "review_date": review[7].strftime("%Y-%m-%d")
                 }
                 return jsonify(review_data), 200
             else:
-                return jsonify({"message": "Review not found"}), 404
+                return jsonify({"error": "Review not found"}), 404
         except Exception as e:
             return jsonify({"error": str(e)}), 500
         finally:
@@ -87,44 +74,64 @@ def get_review(unique_id):
             conn.close()
     return jsonify({"error": "Database connection failed."}), 500
 
-# Route to update a review by unique ID (PUT method)
-@app.route('/review/<string:unique_id>', methods=['PUT'])
+# Route to update a review by its unique_id (PUT method)
+@app.route('/review/<unique_id>', methods=['PUT'])
 def update_review(unique_id):
     data = request.get_json()
-    conn = create_connection()
-    if conn:
-        cur = conn.cursor()
-        try:
-            update_data = {k: v for k, v in data.items() if v is not None}
-            set_clause = ", ".join([f"{key} = %s" for key in update_data.keys()])
-            update_query = sql.SQL(f'UPDATE reviews SET {set_clause} WHERE unique_id = %s')
-            cur.execute(update_query, list(update_data.values()) + [unique_id])
-            conn.commit()
-            if cur.rowcount > 0:
-                return jsonify({"message": f"Review with ID '{unique_id}' updated successfully!"}), 200
-            else:
-                return jsonify({"message": "Review not found"}), 404
-        except Exception as e:
-            return jsonify({"error": str(e)}), 500
-        finally:
-            cur.close()
-            conn.close()
-    return jsonify({"error": "Database connection failed."}), 500
 
-# Route to delete a review by unique ID (DELETE method)
-@app.route('/review/<string:unique_id>', methods=['DELETE'])
+    conn = create_connection()
+    if not conn:
+        return jsonify({"error": "Database connection failed."}), 500
+
+    cur = conn.cursor()
+    try:
+        # Fetch the existing review
+        cur.execute("SELECT * FROM reviews WHERE unique_id = %s", (unique_id,))
+        existing_review = cur.fetchone()
+
+        if not existing_review:
+            return jsonify({"error": "Review not found"}), 404
+
+        # Prepare the updated values by keeping existing ones if not provided
+        updated_values = {
+            "title": data.get('title', existing_review[1]),
+            "content_type": data.get('content_type', existing_review[2]),
+            "rating": data.get('rating', existing_review[3]),
+            "review_text": data.get('review_text', existing_review[4]),
+            "reviewer": data.get('reviewer', existing_review[5]),
+            "platform": data.get('platform', existing_review[6])
+        }
+
+        # Update the review with only the provided fields
+        update_query = '''
+        UPDATE reviews
+        SET title = %s, content_type = %s, rating = %s, review_text = %s, reviewer = %s, platform = %s
+        WHERE unique_id = %s
+        '''
+        cur.execute(update_query, (*updated_values.values(), unique_id))
+        conn.commit()
+
+        return jsonify({"message": f"Review '{updated_values['title']}' updated successfully!"}), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cur.close()
+        conn.close()
+
+
+# Route to delete a review by its unique_id (DELETE method)
+@app.route('/review/<unique_id>', methods=['DELETE'])
 def delete_review(unique_id):
     conn = create_connection()
     if conn:
         cur = conn.cursor()
         try:
-            delete_query = 'DELETE FROM reviews WHERE unique_id = %s'
+            delete_query = '''
+            DELETE FROM reviews WHERE unique_id = %s
+            '''
             cur.execute(delete_query, (unique_id,))
             conn.commit()
-            if cur.rowcount > 0:
-                return jsonify({"message": f"Review with ID '{unique_id}' deleted successfully!"}), 200
-            else:
-                return jsonify({"message": "Review not found"}), 404
+            return jsonify({"message": f"Review with ID {unique_id} deleted successfully!"}), 200
         except Exception as e:
             return jsonify({"error": str(e)}), 500
         finally:
@@ -132,20 +139,32 @@ def delete_review(unique_id):
             conn.close()
     return jsonify({"error": "Database connection failed."}), 500
 
-# Route to delete a review by title (DELETE method)
-@app.route('/review/title/<string:title>', methods=['DELETE'])
-def delete_review_by_title(title):
+# Route to get all reviews (GET method)
+@app.route('/reviews', methods=['GET'])
+def get_reviews():
     conn = create_connection()
     if conn:
         cur = conn.cursor()
         try:
-            delete_query = 'DELETE FROM reviews WHERE title = %s'
-            cur.execute(delete_query, (title,))
-            conn.commit()
-            if cur.rowcount > 0:
-                return jsonify({"message": f"Review with title '{title}' deleted successfully!"}), 200
-            else:
-                return jsonify({"message": "Review not found"}), 404
+            select_query = '''
+            SELECT * FROM reviews
+            '''
+            cur.execute(select_query)
+            reviews = cur.fetchall()
+            review_list = []
+            for review in reviews:
+                review_data = {
+                    "unique_id": review[0],
+                    "title": review[1],
+                    "content_type": review[2],
+                    "rating": review[3],
+                    "review_text": review[4],
+                    "reviewer": review[5],
+                    "platform": review[6],
+                    "review_date": review[7].strftime("%Y-%m-%d")
+                }
+                review_list.append(review_data)
+            return jsonify(review_list), 200
         except Exception as e:
             return jsonify({"error": str(e)}), 500
         finally:
