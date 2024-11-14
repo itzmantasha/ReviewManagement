@@ -1,5 +1,5 @@
 from flask import Flask
-from app.api.routes import api_blueprint
+from services.review_service import create_review, update_review, delete_review, find_review
 
 app = Flask(__name__)
 
