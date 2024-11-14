@@ -12,10 +12,7 @@ def create_review(title, content_type, rating, review_text, reviewer, platform):
     # Insert review into PostgreSQL
     insert_review_to_db(review)
 
-    # Save the review to JSON file
-    reviews = load_review_from_json()
-    reviews.append(review.to_dict())
-    save_review_to_json(reviews)
+    
 
     print(f"Review created with unique_id: {unique_id}")
 
@@ -26,16 +23,8 @@ def update_review(name, **kwargs):
         unique_id = review.unique_id
         update_review_in_db(unique_id, kwargs)
 
-        # Now update the JSON file
-        reviews = load_review_from_json()
-        for review in reviews:
-            if review["unique_id"] == unique_id:
-                for key, value in kwargs.items():
-                    if key in review:
-                        review[key] = value
-                save_review_to_json(reviews)
-                return True
-        return False
+        
+        
     else:
         print("Review not found by the given name.")
         return False
@@ -47,10 +36,7 @@ def delete_review(name):
         unique_id = review.unique_id
         delete_review_from_db(unique_id)
 
-        # Delete the review from JSON file
-        reviews = load_review_from_json()
-        updated_reviews = [r for r in reviews if r["unique_id"] != unique_id]
-        save_review_to_json(updated_reviews)
+        
 
         print(f"Review with unique_id {unique_id} deleted successfully.")
     else:
