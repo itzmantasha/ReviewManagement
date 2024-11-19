@@ -15,24 +15,12 @@ def index():
 @app.route('/review', methods=['POST'])
 def create_review_api():
     data = request.get_json()
-    required_fields = ["title", "content_type", "rating", "review_text", "reviewer", "platform"]
-    
-    # Validate input data
-    if not all(field in data for field in required_fields):
-        return jsonify({"error": f"Missing required fields. Required fields are: {', '.join(required_fields)}"}), 400
-
     try:
-        create_review(
-            title=data["title"],
-            content_type=data["content_type"],
-            rating=data["rating"],
-            review_text=data["review_text"],
-            reviewer=data["reviewer"],
-            platform=data["platform"],
-        )
-        return jsonify({"message": f"Review '{data['title']}' created successfully!"}), 201
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        create_review(**data)  # Call the service function to create a review
+        return jsonify({"message": "Review added"}), 201
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400  # Return error if validation fails
+
 
 # Route to get a review by its unique_id (GET method)
 @app.route('/review/<unique_id>', methods=['GET'])
