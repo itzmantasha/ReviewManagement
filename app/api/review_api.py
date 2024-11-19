@@ -1,6 +1,9 @@
 from flask import Flask, request, jsonify
 from review_service import create_review, update_review, delete_review, find_review
 from daos.review_dao import find_all_reviews
+from flask import Blueprint, request, jsonify
+
+review_api = Blueprint('review_api', __name__)
 
 app = Flask(__name__)
 
