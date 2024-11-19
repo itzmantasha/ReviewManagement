@@ -5,7 +5,7 @@ from flask import Blueprint, request, jsonify
 
 review_api = Blueprint('review_api', __name__)
 
-app = Flask(__name__)
+
 
 @app.route('/')
 def index():
@@ -79,6 +79,3 @@ def get_reviews_api():
         return jsonify(reviews), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
-if __name__ == '__main__':
-    app.run(debug=True)
