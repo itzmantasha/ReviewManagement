@@ -53,3 +53,15 @@ def find_review(name):
         if review["title"] == name:
             return review
     return None
+
+
+
+
+def validate_review_data(data):
+    required_fields = ["title", "content_type", "rating", "review_text", "reviewer", "platform"]
+    
+    # Check for missing required fields
+    missing_fields = [field for field in required_fields if field not in data]
+    if missing_fields:
+        raise ValueError(f"Missing required fields: {', '.join(missing_fields)}")
+
