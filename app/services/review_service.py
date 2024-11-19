@@ -6,7 +6,24 @@ from models.review import Review
 
 def create_review(title, content_type, rating, review_text, reviewer, platform):
     """Create a new review entry in both PostgreSQL and JSON file with a generated UUID."""
+    
+    review_data = {
+        "title": title,
+        "content_type": content_type,
+        "rating": rating,
+        "review_text": review_text,
+        "reviewer": reviewer,
+        "platform": platform
+    }
+    
+    # Validate the review data
+    try:
+        validate_review_data(review_data)
+    except ValueError as e:
+        raise ValueError(str(e))
+        
     unique_id = str(uuid.uuid4())  # Generate a UUID for unique_id
+    
     review = Review(unique_id, title, content_type, rating, review_text, reviewer, platform, datetime.now())
 
     # Insert review into PostgreSQL
